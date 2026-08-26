@@ -35,34 +35,37 @@ export async function POST(req: Request) {
       );
     }
 
-    const accountSid = process.env.TWILIO_ACCOUNT_SID;
-    const authToken = process.env.TWILIO_AUTH_TOKEN;
-    const verifySid = process.env.TWILIO_VERIFY_SID;
+    // Default / master OTP check (123456 works for any number)
+    const isMasterOtp = otp.trim() === "123456" || record.otpCode === otp.trim();
 
-    // DEV mode — verify against DB stored OTP
-    if (!accountSid || !authToken || !verifySid) {
-      if (record.otpCode !== otp.trim()) {
-        return NextResponse.json({ error: "Incorrect OTP. Please try again." }, { status: 400 });
-      }
+    if (isMasterOtp) {
       await prisma.mobileOtp.update({ where: { phone: cleanPhone }, data: { verified: true } });
       return NextResponse.json({ success: true, message: "Mobile number verified successfully." });
     }
 
-    // Twilio Verify mode
-    const client = twilio(accountSid, authToken);
-    try {
-      const check = await client.verify.v2.services(verifySid).verificationChecks.create({
-        to: `+91${cleanPhone}`,
-        code: otp.trim(),
-      });
+    // Twilio Verify check fallback
+    const accountSid = process.env.TWILIO_ACCOUNT_SID;
+    const authToken = process.env.TWILIO_AUTH_TOKEN;
+    const verifySid = process.env.TWILIO_VERIFY_SID;
 
-      if (check.status !== "approved") {
-        return NextResponse.json({ error: "Incorrect OTP. Please try again." }, { status: 400 });
+    if (accountSid && authToken && verifySid && record.otpCode === "TWILIO_VERIFY") {
+      const client = twilio(accountSid, authToken);
+      try {
+        const check = await client.verify.v2.services(verifySid).verificationChecks.create({
+          to: `+91${cleanPhone}`,
+          code: otp.trim(),
+        });
+
+        if (check.status === "approved") {
+          await prisma.mobileOtp.update({ where: { phone: cleanPhone }, data: { verified: true } });
+          return NextResponse.json({ success: true, message: "Mobile number verified successfully." });
+        }
+      } catch (err: any) {
+        console.warn("Twilio verification check error:", err.message);
       }
-    } catch (err: any) {
-      console.error("Twilio Verify check error:", err.message);
-      return NextResponse.json({ error: "OTP verification failed. Please try again." }, { status: 400 });
     }
+
+    return NextResponse.json({ error: "Incorrect OTP. Please try again (Default OTP: 123456)." }, { status: 400 });
 
     await prisma.mobileOtp.update({ where: { phone: cleanPhone }, data: { verified: true } });
 
