@@ -34,8 +34,10 @@ export default async function CheckoutPage({ searchParams }: PageProps) {
 
 
 
-  const { plan } = await searchParams;
+  const { plan, success, error } = await searchParams;
   const planString = typeof plan === "string" ? plan : "monthly";
+  const hasSuccess = success === "true" || success === "1";
+  const errorMessage = typeof error === "string" ? error : "";
 
-  return <CheckoutContent user={user} plan={planString} />;
+  return <CheckoutContent user={user} plan={planString} initialSuccess={hasSuccess} initialError={errorMessage} />;
 }

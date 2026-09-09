@@ -13,18 +13,20 @@ interface CheckoutContentProps {
     isPremium: boolean;
   };
   plan: string;
+  initialSuccess?: boolean;
+  initialError?: string;
 }
 
-export default function CheckoutContent({ user, plan }: CheckoutContentProps) {
+export default function CheckoutContent({ user, plan, initialSuccess = false, initialError = "" }: CheckoutContentProps) {
   const router = useRouter();
   const [name, setName] = useState(user.fullName);
   const [referenceNo, setReferenceNo] = useState("");
   const [utrNo, setUtrNo] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [loadingRazorpay, setLoadingRazorpay] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [verifiedSuccess, setVerifiedSuccess] = useState(false);
-  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(initialSuccess);
+  const [verifiedSuccess, setVerifiedSuccess] = useState(initialSuccess);
+  const [error, setError] = useState(initialError);
   const [paymentMode, setPaymentMode] = useState<"razorpay" | "utr">("razorpay");
 
   // Mobile OTP state
@@ -217,8 +219,8 @@ export default function CheckoutContent({ user, plan }: CheckoutContentProps) {
     }
   };
 
-  // Instant Verified Success Screen (Razorpay Modal Complete)
-  if (verifiedSuccess) {
+  // Instant Verified Success Screen (Razorpay Modal Complete or callback redirect)
+  if (verifiedSuccess || initialSuccess) {
     return (
       <DashboardLayout user={user}>
         <div className="flex h-fit w-full flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-white p-8 md:p-16 shadow-sm text-center max-w-2xl mx-auto animate-fadeIn mt-10">
