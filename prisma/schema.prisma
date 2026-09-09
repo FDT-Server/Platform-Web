@@ -104,7 +104,7 @@ model PaymentRequest {
   userName    String
   userEmail   String
   plan        String
-  referenceNo String
+  referenceNo String   @unique
   name        String
   utrNo       String
   status      String   @default("PENDING")
