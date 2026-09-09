@@ -61,28 +61,37 @@ export async function POST(req: Request) {
       },
     });
 
-    await prisma.paymentRequest.upsert({
+    const existingRequest = await prisma.paymentRequest.findFirst({
       where: { referenceNo: order.id },
-      update: {
-        userId: user.id,
-        userName: user.fullName,
-        userEmail: user.email,
-        plan: planName,
-        name: user.fullName,
-        utrNo: "",
-        status: "PENDING",
-      },
-      create: {
-        userId: user.id,
-        userName: user.fullName,
-        userEmail: user.email,
-        plan: planName,
-        referenceNo: order.id,
-        name: user.fullName,
-        utrNo: "",
-        status: "PENDING",
-      },
     });
+
+    if (existingRequest) {
+      await prisma.paymentRequest.update({
+        where: { id: existingRequest.id },
+        data: {
+          userId: user.id,
+          userName: user.fullName,
+          userEmail: user.email,
+          plan: planName,
+          name: user.fullName,
+          utrNo: "",
+          status: "PENDING",
+        },
+      });
+    } else {
+      await prisma.paymentRequest.create({
+        data: {
+          userId: user.id,
+          userName: user.fullName,
+          userEmail: user.email,
+          plan: planName,
+          referenceNo: order.id,
+          name: user.fullName,
+          utrNo: "",
+          status: "PENDING",
+        },
+      });
+    }
 
     return NextResponse.json({
       success: true,
