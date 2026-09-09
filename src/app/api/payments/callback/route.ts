@@ -31,8 +31,8 @@ export async function POST(req: Request) {
       return NextResponse.redirect(new URL("/checkout?error=invalid_signature", req.url), 303);
     }
 
-    // Find user from order notes or session
-    // Upgrade order if valid
+    // Find the user associated with this Razorpay order ID.
+    // We create a paymentRequest row when the order is created so the callback can reliably upgrade the matching user.
     const payment = await prisma.paymentRequest.findFirst({
       where: { referenceNo: razorpay_order_id },
     });
