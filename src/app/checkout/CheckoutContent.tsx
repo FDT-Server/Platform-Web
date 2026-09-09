@@ -492,7 +492,7 @@ export default function CheckoutContent({ user, plan, initialSuccess = false, in
                     ) : (
                       <>
                         <span className="material-symbols-outlined text-[20px]">credit_card</span>
-                        <span>Pay {cost} via Razorpay / HDFC Gateway</span>
+                        <span>Pay Now</span>
                       </>
                     )}
                   </button>
