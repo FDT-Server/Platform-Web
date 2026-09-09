@@ -68,6 +68,7 @@ export async function POST(req: Request) {
       currency: order.currency,
       keyId,
       user: {
+        userId: user.id,
         name: user.fullName,
         email: user.email,
       },

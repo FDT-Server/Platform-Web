@@ -43,52 +43,6 @@ export default function CheckoutContent({ user, plan }: CheckoutContentProps) {
   const cost = isMonthly ? "₹49" : "₹499";
   const planLabel = isMonthly ? "Monthly Premium Track" : "Yearly Premium Track";
 
-  // Dynamic script loader for Razorpay Checkout JS with DOM polling
-  const loadRazorpaySDK = (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (typeof window !== "undefined" && (window as any).Razorpay) {
-        resolve(true);
-        return;
-      }
-
-      // Check if script element already exists in DOM (e.g. injected via Next Script tag)
-      const existingScript = document.querySelector(
-        'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-      );
-
-      const appendFreshScript = () => {
-        if (typeof window === "undefined") {
-          resolve(false);
-          return;
-        }
-        const script = document.createElement("script");
-        script.src = "https://checkout.razorpay.com/v1/checkout.js";
-        script.async = true;
-        script.onload = () => resolve(true);
-        script.onerror = () => resolve(false);
-        document.body.appendChild(script);
-      };
-
-      if (existingScript) {
-        // Poll for window.Razorpay for up to 3 seconds in case it is currently loading
-        let attempts = 0;
-        const interval = setInterval(() => {
-          attempts++;
-          if (typeof window !== "undefined" && (window as any).Razorpay) {
-            clearInterval(interval);
-            resolve(true);
-          } else if (attempts >= 30) {
-            clearInterval(interval);
-            appendFreshScript();
-          }
-        }, 100);
-        return;
-      }
-
-      appendFreshScript();
-    });
-  };
-
   // --- Mobile OTP Handlers ---
   const startResendTimer = () => {
     setResendTimer(60);
@@ -171,24 +125,12 @@ export default function CheckoutContent({ user, plan }: CheckoutContentProps) {
     }
   };
 
-  // Handle Live/Test Razorpay Checkout Popup
+  // Handle Razorpay hosted checkout flow required by HDFC CollectNow and Razorpay Hosted Checkout
   const handleRazorpayPayment = async () => {
     setLoadingRazorpay(true);
     setError("");
 
     try {
-      // 1. Ensure Razorpay SDK script is loaded
-      const isLoaded = await loadRazorpaySDK();
-      if (!isLoaded) {
-        setError(
-          "Razorpay Checkout SDK could not be loaded. Please ensure you do not have an Ad-Blocker, Brave Shield, or network proxy blocking 'checkout.razorpay.com'. Alternatively, you can use the Manual UTR Transfer mode."
-        );
-        toast.error("Razorpay SDK script blocked or failed to load.");
-        setLoadingRazorpay(false);
-        return;
-      }
-
-      // 2. Create order on server
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -201,73 +143,44 @@ export default function CheckoutContent({ user, plan }: CheckoutContentProps) {
         throw new Error(orderData.error || "Failed to initialize payment gateway.");
       }
 
-      // 3. Configure Razorpay modal options
-      const options = {
-        key: orderData.keyId,
-        amount: orderData.amount,
+      if (typeof window === "undefined") {
+        throw new Error("Payment cannot be initiated outside the browser.");
+      }
+
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = "https://api.razorpay.com/v1/checkout/embedded";
+      form.style.display = "none";
+
+      const fields: Record<string, string> = {
+        key_id: orderData.keyId,
+        amount: String(orderData.amount),
         currency: orderData.currency,
+        order_id: orderData.orderId,
         name: "STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED",
         description: `${planLabel} Subscription`,
         image: "https://ik.imagekit.io/dypkhqxip/sflogo?updatedAt=1774952380858",
-        order_id: orderData.orderId,
-        prefill: {
-          name: orderData.user.name || user.fullName,
-          email: orderData.user.email || user.email,
-        },
-        theme: {
-          color: "#4f46e5",
-        },
-        handler: async function (response: {
-          razorpay_payment_id: string;
-          razorpay_order_id: string;
-          razorpay_signature: string;
-        }) {
-          setLoadingRazorpay(true);
-          try {
-            const verifyRes = await fetch("/api/payments/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                ...response,
-                plan: isMonthly ? "monthly" : "yearly",
-              }),
-            });
-
-            const verifyData = await verifyRes.json();
-            if (verifyRes.ok && verifyData.success) {
-              setVerifiedSuccess(true);
-              toast.success("Payment verified! Account upgraded to Premium.");
-            } else {
-              setError(verifyData.error || "Payment verification failed.");
-            }
-          } catch (err) {
-            console.error(err);
-            setError("Network error verifying transaction.");
-          } finally {
-            setLoadingRazorpay(false);
-          }
-        },
-        modal: {
-          ondismiss: function () {
-            setLoadingRazorpay(false);
-          },
-        },
+        callback_url: `${window.location.origin}/api/payments/callback`,
+        cancel_url: `${window.location.origin}/checkout?error=payment_cancelled`,
+        "prefill[name]": orderData.user.name || user.fullName,
+        "prefill[email]": orderData.user.email || user.email,
+        "notes[userId]": orderData.user.userId || "",
+        "notes[plan]": isMonthly ? "MONTHLY" : "YEARLY",
       };
 
-      if (typeof window !== "undefined" && (window as any).Razorpay) {
-        const rzp = new (window as any).Razorpay(options);
-        rzp.on("payment.failed", function (response: any) {
-          console.error("Razorpay Payment Failed:", response.error);
-          setError(response.error?.description || "Payment attempt failed.");
-          setLoadingRazorpay(false);
-        });
-        rzp.open();
-      } else {
-        throw new Error("Razorpay modal object could not be created.");
-      }
+      Object.entries(fields).forEach(([name, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
     } catch (err: any) {
-      console.error("Payment Handler Exception:", err);
-      setError(err?.message || "Failed to start Razorpay payment.");
+      console.error("Hosted checkout launch error:", err);
+      setError(err?.message || "Failed to start Razorpay hosted checkout.");
       setLoadingRazorpay(false);
     }
   };
