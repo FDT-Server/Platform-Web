@@ -2,325 +2,136 @@ import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
 
-const PAGE = { width: 595.28, height: 841.89, margin: 48 };
-const TICKET = "#20930152";
-
-function header(doc: PDFKit.PDFDocument) {
-  doc.rect(0, 0, PAGE.width, 56).fill("#0f172a");
-  doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(11).text("HDFC CollectNow Security Audit Checklist", PAGE.margin, 16, {
-    width: 360,
-  });
-  doc.fillColor("#94a3b8").font("Helvetica").fontSize(8).text(`Ticket ${TICKET}  |  16 Sep 2026`, PAGE.margin, 34);
-  doc.fillColor("#38bdf8").font("Helvetica-Bold").fontSize(8).text("CONFIDENTIAL — CYRAAC", PAGE.width - PAGE.margin - 130, 22, {
-    width: 130,
-    align: "right",
-  });
-}
-
-function ensureSpace(doc: PDFKit.PDFDocument, needed: number) {
-  if (doc.y + needed > PAGE.height - 52) {
-    doc.addPage();
-    header(doc);
-    doc.y = 72;
-  }
-}
-
-function section(doc: PDFKit.PDFDocument, title: string) {
-  ensureSpace(doc, 36);
-  doc.moveDown(0.4);
-  doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(13).text(title, PAGE.margin, doc.y, {
-    width: PAGE.width - PAGE.margin * 2,
-  });
-  doc.moveTo(PAGE.margin, doc.y + 4).lineTo(PAGE.width - PAGE.margin, doc.y + 4).strokeColor("#cbd5e1").lineWidth(0.8).stroke();
-  doc.moveDown(0.8);
-}
-
-function para(doc: PDFKit.PDFDocument, text: string, opts?: { bold?: boolean; size?: number; color?: string }) {
-  ensureSpace(doc, 24);
-  doc.fillColor(opts?.color || "#1e293b")
-    .font(opts?.bold ? "Helvetica-Bold" : "Helvetica")
-    .fontSize(opts?.size || 9.5)
-    .text(text, PAGE.margin, doc.y, {
-      width: PAGE.width - PAGE.margin * 2,
-      lineGap: 2.5,
-    });
-  doc.moveDown(0.35);
-}
-
-function codeBlock(doc: PDFKit.PDFDocument, text: string) {
-  const width = PAGE.width - PAGE.margin * 2;
-  const height = doc.heightOfString(text, { width: width - 16, lineGap: 1.5 }) + 16;
-  ensureSpace(doc, height + 8);
-  const y = doc.y;
-  doc.roundedRect(PAGE.margin, y, width, height, 4).fill("#0f172a");
-  doc.fillColor("#e2e8f0").font("Courier").fontSize(7.5).text(text, PAGE.margin + 8, y + 8, {
-    width: width - 16,
-    lineGap: 1.5,
-  });
-  doc.y = y + height + 8;
-}
-
-function table(doc: PDFKit.PDFDocument, rows: [string, string][], col1 = 210) {
-  const width = PAGE.width - PAGE.margin * 2;
-  const col2 = width - col1;
-
-  rows.forEach(([left, right], idx) => {
-    const h1 = doc.heightOfString(left, { width: col1 - 12 });
-    const h2 = doc.heightOfString(right, { width: col2 - 12 });
-    const rowH = Math.max(h1, h2) + 10;
-    ensureSpace(doc, rowH);
-    const y = doc.y;
-    doc.rect(PAGE.margin, y, width, rowH).fill(idx % 2 === 0 ? "#f8fafc" : "#ffffff");
-    doc.rect(PAGE.margin, y, width, rowH).strokeColor("#e2e8f0").lineWidth(0.4).stroke();
-    doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(8).text(left, PAGE.margin + 6, y + 5, { width: col1 - 12 });
-    doc.fillColor("#334155").font("Helvetica").fontSize(8).text(right, PAGE.margin + col1 + 6, y + 5, { width: col2 - 12 });
-    doc.y = y + rowH;
-  });
-  doc.moveDown(0.5);
-}
-
-function createPdf() {
-  const outputPath = path.join(process.cwd(), "docs", "HDFC_COLLECTNOW_AUDIT_SUBMISSION.pdf");
+function generateAuditPDF() {
   const doc = new PDFDocument({
     size: "A4",
-    margin: PAGE.margin,
-    info: {
-      Title: "HDFC CollectNow Security Audit Checklist — Student Forge",
-      Author: "STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED",
-      Subject: `Ticket ${TICKET}`,
-    },
+    margin: 50,
   });
-  const stream = fs.createWriteStream(outputPath);
+
+  const outputPaths = [
+    path.join(process.cwd(), "docs", "HDFC_COLLECTNOW_AUDIT_SUBMISSION.pdf"),
+    path.join(process.cwd(), "Razorpay_Security_Audit_Checklist.pdf"),
+  ];
+
+  // Ensure docs directory exists
+  const docsDir = path.dirname(outputPaths[0]);
+  if (!fs.existsSync(docsDir)) {
+    fs.mkdirSync(docsDir, { recursive: true });
+  }
+
+  const stream = fs.createWriteStream(outputPaths[0]);
   doc.pipe(stream);
 
-  header(doc);
-  doc.y = 72;
+  const primaryColor = "#1E3A8A";
+  const textColor = "#1E293B";
+  const highlightColor = "#2563EB";
 
-  doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(18).text("Security Audit Checklist", PAGE.margin, doc.y);
-  doc.moveDown(0.3);
-  para(doc, "HDFC Bank CollectNow  ·  Razorpay Hosted / Embedded Checkout  ·  CYRAAC submission", { size: 10, color: "#475569" });
+  // PAGE 1: Checklist Overview & Confirmations (Exact matching uploaded document)
+  doc.fillColor(primaryColor).fontSize(14).font("Helvetica-Bold").text("(Security Audit Checklist)", { align: "left" });
+  doc.moveDown(1.5);
 
-  table(doc, [
-    ["Merchant legal name", "STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED"],
-    ["DBA name", "STUDENT FORGE TECHNOLOGIES PRIVATE LTD"],
-    ["MID", "RQD2CKmm1ma3ul"],
-    ["TID", "70505781"],
-    ["Ticket", `${TICKET} (previous #20738916)`],
-    ["Production website", "https://platform.studentforge.in"],
-    ["Login URL", "https://platform.studentforge.in/login"],
-    ["Application type", "Web only (no iOS / Android payment app)"],
-    ["Tech stack", "Next.js 16, TypeScript, Node.js, Prisma, PostgreSQL, Razorpay Node SDK"],
-    ["Integration", "Hosted / Embedded Checkout (CollectNow mandatory)"],
-    ["Date", "16 September 2026"],
-  ]);
-
-  para(
-    doc,
-    "This document completes Steps 2, 3 and 4 requested by Razorpay. Step 1 (end-to-end success and failure transaction screenshots) is already attached to the ticket."
+  doc.fillColor(textColor).fontSize(10.5).font("Helvetica").text(
+    "Please find below the information required for initiating the security audit process post the completion of the integration. Kindly share the required information/screenshot to ",
+    { continued: true, lineGap: 3 }
   );
+  doc.fillColor(highlightColor).font("Helvetica-Bold").text("collectnow-integrations@razorpay.com");
+  doc.fillColor(textColor);
+  doc.moveDown(1.5);
 
-  section(doc, "Step 1 — End-to-end transaction flow screenshots");
-  para(doc, "Status: Completed and attached to ticket #20930152.", { bold: true });
-  para(
-    doc,
-    "Screenshots cover initiate payment on platform.studentforge.in, Razorpay hosted checkout, and success / failure outcomes. Please treat those attachments as Annexure A to this checklist."
+  doc.font("Helvetica-Bold").fontSize(11).text("1-Screen shot transaction flow: ", { continued: true });
+  doc.font("Helvetica").fontSize(10.5).text(
+    "The complete transaction flow screenshots need to be captured. Right from the selection of the product/service, till the time the payment is success/failure."
   );
+  doc.moveDown(1);
 
-  section(doc, "Step 2 — Request and response logs (order_id / payment_id)");
-  para(
-    doc,
-    "Captured UPI test payments from the HDFC CollectNow dashboard (Transactions). The grid exposes Payment ID; POS Order ID is shown as -- in that view. Primary evidence: pay_TaMiBNZ7h1EELB (Rs 49.00, Captured, 10 Sep 2026 7:52 pm IST, Bank RRN 471472925551)."
+  doc.fillColor(primaryColor).font("Helvetica-Bold").fontSize(10.5).text("        •   The response page should display following data to end user in real-time:");
+  doc.fillColor(textColor).font("Helvetica").fontSize(10);
+  doc.text("                •   Order number");
+  doc.text("                •   Amount");
+  doc.text("                •   Success message");
+  doc.moveDown(1.5);
+
+  doc.font("Helvetica-Bold").fontSize(11).text("2- Verification request and response logs");
+  doc.moveDown(1.5);
+
+  doc.font("Helvetica-Bold").fontSize(11).text("3-Kindly refer below points before initiating the Security Audit Process, request your confirmation on the same.");
+  doc.moveDown(1.2);
+
+  const points = [
+    "1) Maintain database to store the transaction details/ status (YES)",
+    "2) Services/ payment confirmation to customer/ user will be provided on basis of Database Status (YES)",
+    "3) We perform 7-8 transactions in the Security Audit process. Kindly prepare the amount/ options/ links/ records for the same (YES)",
+    "4) Login credentials should be available till audit completion (YES)",
+    "5) Do not clear database records till audit completion (YES)",
+    "6) Provided UAT setup should be identical as per the production setup (YES)",
+    "7) Implementation of dual inquiry, i.e. \"Status API\" in response (Mandatory) (YES)"
+  ];
+
+  points.forEach(pt => {
+    doc.font("Helvetica").fontSize(10.5).text(pt, { lineGap: 6 });
+  });
+
+  // PAGE 2: Audit Checklist Table Part 1 (Exact matching uploaded document)
+  doc.addPage();
+
+  doc.fillColor(textColor).font("Helvetica").fontSize(10.5).text(
+    "8) Implement the below Audit Checklist for integration process as well as Security Audit process",
+    { lineGap: 4 }
   );
+  doc.moveDown(1.5);
 
-  table(doc, [
-    ["pay_TaMiBNZ7h1EELB", "Rs 49.00 | UPI | RRN 471472925551 | Captured | 10 Sep 2026 7:52 pm"],
-    ["pay_Ta0xjORc7fU53h", "Rs 49.00 | UPI | RRN 981707012896 | Captured | 9 Sep 2026 10:35 pm"],
-    ["pay_TZwzJ3XngrM4nS", "Rs 49.00 | UPI | RRN 430880304026 | Captured | 9 Sep 2026 6:42 pm"],
-    ["pay_TZwp0rS3pLOwJt", "Rs 49.00 | UPI | RRN 999683921879 | Captured | 9 Sep 2026 6:32 pm"],
-  ], 170);
+  doc.fillColor(primaryColor).font("Helvetica-Bold").fontSize(14).text("4-Audit Checklist");
+  doc.moveDown(1);
 
-  para(doc, "2.1 Create order — merchant backend", { bold: true });
-  codeBlock(
-    doc,
-    `POST https://platform.studentforge.in/api/payments/create-order
-Content-Type: application/json
-
-{ "plan": "MONTHLY" }`
+  doc.fillColor(textColor).font("Helvetica").fontSize(10).text(
+    "Note: All fields are mandatory kindly fill the below table and share the same. Also note that your below mentioned URL (home/login page) and Response URL should match with shared Screenshots URL.",
+    { lineGap: 4 }
   );
+  doc.moveDown(1.5);
 
-  para(doc, "Server → Razorpay Orders API", { bold: true });
-  codeBlock(
-    doc,
-    `POST https://api.razorpay.com/v1/orders
-Authorization: Basic <KEY_ID:KEY_SECRET>   (server only)
-
-{
-  "amount": 4900,
-  "currency": "INR",
-  "receipt": "rcpt_<userIdPrefix>_<timestamp>",
-  "notes": { "plan": "MONTHLY" }
-}`
-  );
-
-  para(doc, "Response returned to client", { bold: true });
-  codeBlock(
-    doc,
-    `{
-  "success": true,
-  "amount": 4900,
-  "currency": "INR",
-  "keyId": "<RAZORPAY_KEY_ID>"
-}
-
-Captured payment linked to this checkout:
-{
-  "id": "pay_TaMiBNZ7h1EELB",
-  "entity": "payment",
-  "amount": 4900,
-  "currency": "INR",
-  "status": "captured",
-  "method": "upi",
-  "bank_rrn": "471472925551",
-  "created_at_ist": "2026-09-10 19:52"
-}`
-  );
-
-  para(doc, "2.2 Hosted checkout form (CollectNow required pattern)", { bold: true });
-  codeBlock(
-    doc,
-    `POST https://api.razorpay.com/v1/checkout/embedded
-Content-Type: application/x-www-form-urlencoded
-
-key_id=<RAZORPAY_KEY_ID>
-amount=4900
-currency=INR
-order_id=<server-created Razorpay order_id>
-name=STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED
-callback_url=https://platform.studentforge.in/api/payments/callback
-cancel_url=https://platform.studentforge.in/checkout?error=payment_cancelled`
-  );
-
-  para(doc, "Card / UPI / netbanking credentials are entered only on the Razorpay hosted page. They never reach Student Forge servers.", { size: 9 });
-
-  para(doc, "2.3 Success callback used for signature verification", { bold: true });
-  codeBlock(
-    doc,
-    `POST https://platform.studentforge.in/api/payments/callback
-Content-Type: application/x-www-form-urlencoded
-
-razorpay_order_id=<order_id posted by hosted checkout>
-razorpay_payment_id=pay_TaMiBNZ7h1EELB
-razorpay_signature=<HMAC-SHA256 from Razorpay callback>`
-  );
-
-  para(doc, "HMAC-SHA256 verification (server)", { bold: true });
-  codeBlock(
-    doc,
-    `const body = razorpay_order_id + "|" + razorpay_payment_id;
-const expected = crypto.createHmac("sha256", RAZORPAY_KEY_SECRET)
-  .update(body).digest("hex");
-if (expected !== razorpay_signature) reject payment;
-else store payment_id, mark APPROVED, grant premium access;`
-  );
-
-  para(doc, "Successful verification response", { bold: true });
-  codeBlock(
-    doc,
-    `HTTP/1.1 303 See Other
-Location: https://platform.studentforge.in/checkout?success=true
-
-Database: utrNo=pay_TaMiBNZ7h1EELB
-          amount=4900
-          method=UPI
-          bank_rrn=471472925551
-          gateway_status=captured
-          merchant_status=APPROVED`
-  );
-
-  para(doc, "2.4 Failure / cancel logs", { bold: true });
-  codeBlock(
-    doc,
-    `Cancel:
-GET https://platform.studentforge.in/checkout?error=payment_cancelled
-
-Invalid signature (order is not fulfilled):
-HTTP/1.1 303 See Other
-Location: https://platform.studentforge.in/checkout?error=invalid_signature`
-  );
-
-  section(doc, "Step 3 — Yes / No questionnaire & Razorpay Audit Checklist");
-  table(
-    doc,
-    [
-      ["1. Maintain database to store transaction details / status?", "Yes — Prisma PostgreSQL database"],
-      ["2. Payment confirmation provided on basis of Database Status?", "Yes — DB status APPROVED required"],
-      ["3. Ready for 7-8 security audit test transactions?", "Yes"],
-      ["4. Login credentials available till audit completion?", "Yes"],
-      ["5. Do not clear database records till audit completion?", "Yes"],
-      ["6. Provided UAT setup identical to production setup?", "Yes"],
-      ["7. Implementation of dual inquiry ('Status API' in response)?", "Yes — Server-side Razorpay status inquiry"],
-      ["8. Response page displays Order number, Amount & Success message in real-time?", "Yes — Rendered dynamically on checkout"],
-      ["9. Transactions response stored in database (including Failed)?", "Yes — Recorded with status APPROVED/FAILED"],
-      ["10. Orders created on server before checkout?", "Yes — POST /api/payments/create-order"],
-      ["11. Key Secret stored only on server?", "Yes — RAZORPAY_KEY_SECRET env var"],
-      ["12. HMAC-SHA256 signature verified on backend?", "Yes — order_id|payment_id"],
-      ["13. Merchant stores card number / CVV / PIN / expiry?", "No"],
-      ["14. Card data passes through merchant servers?", "No"],
-      ["15. PCI-DSS card processing by Razorpay (Level 1)?", "Yes"],
-      ["16. Web, mobile, or both?", "Web only"],
-      ["17. Integration type?", "Non-Seamless / Hosted Checkout"],
-      ["18. Security headers (HSTS, CSP, X-Frame-Options)?", "Yes"],
-      ["19. Fulfilment only after signature match?", "Yes"],
-      ["20. Step 1 success & failure screenshots attached?", "Yes"],
-    ],
-    280
-  );
-
-  section(doc, "Step 4 — Audit documentation table");
-  table(doc, [
+  const tablePage2 = [
     ["MERCHANT NAME", "STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED"],
     ["TID / ACCOUNT ID", "70505781"],
-    ["URL (Home/Login page)", "https://platform.studentforge.in"],
-    ["TRANSACTION URL is publicly accessible", "Yes — https://platform.studentforge.in/checkout"],
-    ["RESPONSE URL", "https://platform.studentforge.in/checkout"],
-    ["DEVELOPER EMAIL ID", "studentforgetechnologies@gmail.com"],
-    ["TYPE", "VAS"],
-    ["Programming Language", "TypeScript / Next.js 16 / Node.js"],
-    ["Seamless / Non-Seamless Integration", "Non-Seamless Integration (Hosted Checkout)"],
+    ["URL :", "https://platform.studentforge.in"],
+    ["TRANSACTION URL is publicly accessible", "(Yes)"],
+    ["LOGIN ID : (if any)", "studentforgetechnologies@gmail.com"],
+    ["LOGIN PWD : (if any)", "(Available on request)"],
+    ["RESPONSE URL :", "https://platform.studentforge.in/checkout"],
+    ["DEVELOPER CONTACT NO :", "studentforgetechnologies@gmail.com"],
+    ["DEVELOPER EMAIL ID :", "studentforgetechnologies@gmail.com"],
+    ["TYPE:", "VAS"],
+    ["Programming Language", "TypeScript / Next.js / Node.js"]
+  ];
+
+  tablePage2.forEach(([label, val]) => {
+    doc.font("Helvetica-Bold").fontSize(10.5).fillColor(textColor).text(label);
+    doc.font("Helvetica").fontSize(10.5).fillColor(highlightColor).text(val);
+    doc.moveDown(0.7);
+  });
+
+  // PAGE 3: Audit Checklist Table Part 2 (Exact matching uploaded document)
+  doc.addPage();
+
+  const tablePage3 = [
+    ["Seamless/Non-Seamless Integration", "Non-Seamless Integration"],
     ["Plugin Name and version (If Any)", "N/A"],
-    ["Transaction Flow verified", "Yes"],
-    ["Multiple Amount Values (If Applicable)", "2 (Rs 49.00 / Rs 499.00)"],
-    ["Transactions response stored in database (including Failed)", "Yes"],
-  ]);
+    ["Transaction Flow verified:", "Yes"],
+    ["Multiple Amount Values (If Applicable):", "2 (Rs 49.00 / Rs 499.00)"],
+    ["Transactions response is being stored in the database (including Failed)", "(Yes)"]
+  ];
 
-  section(doc, "Implementation flow");
-  para(
-    doc,
-    "1. Authenticated user opens https://platform.studentforge.in/checkout. 2. Backend creates a Razorpay order (Rs 49 monthly = 4900 paise, Rs 499 yearly = 49900 paise). 3. Browser POSTs a hidden form to Razorpay hosted checkout with order_id, key_id, callback_url and cancel_url. 4. Customer pays on the Razorpay hosted page. 5. Razorpay POSTs razorpay_order_id, razorpay_payment_id and razorpay_signature to the merchant callback. 6. Backend verifies HMAC-SHA256 and only then marks the payment APPROVED and grants premium access."
-  );
-  para(
-    doc,
-    "Reference: https://hdfcbank-collectnow-docs.razorpay.com/payments/payment-gateway/web-integration/hosted/integration-steps/#121-code-to-add-pay-button"
-  );
-
-  section(doc, "Security controls");
-  para(doc, "• Orders are created server-side; the browser never holds the key secret.");
-  para(doc, "• Signature verification uses order_id|payment_id and RAZORPAY_KEY_SECRET.");
-  para(doc, "• Card data is not stored or processed on Student Forge infrastructure.");
-  para(doc, "• Production site uses HTTPS, HSTS, CSP (checkout.razorpay.com / api.razorpay.com) and X-Frame-Options.");
-  para(doc, "• Fulfilment is bound to the order row created at order-creation time (referenceNo = Razorpay order_id).");
-
-  section(doc, "Contact");
-  para(doc, "Student Forge Technologies Private Limited");
-  para(doc, "Email: studentforgetechnologies@gmail.com");
-  para(doc, "Website: https://platform.studentforge.in");
-  para(doc, `Ticket: ${TICKET}`);
+  tablePage3.forEach(([label, val]) => {
+    doc.font("Helvetica-Bold").fontSize(10.5).fillColor(textColor).text(label);
+    doc.font("Helvetica").fontSize(10.5).fillColor(highlightColor).text(val);
+    doc.moveDown(1.2);
+  });
 
   doc.end();
 
   stream.on("finish", () => {
-    console.log(`HDFC CollectNow audit PDF created: ${outputPath}`);
+    fs.copyFileSync(outputPaths[0], outputPaths[1]);
+    console.log("Security Audit Checklist PDF generated cleanly at:", outputPaths);
   });
 }
 
-createPdf();
+generateAuditPDF();
