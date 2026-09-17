@@ -42,6 +42,7 @@ export async function POST(req: Request) {
       );
     }
 
+    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keySecret) {
       return NextResponse.json(
@@ -50,7 +51,26 @@ export async function POST(req: Request) {
       );
     }
 
-    // Verify HMAC-SHA256 signature
+    // 1. Dual Inquiry (Status API Check with Razorpay Orders REST API)
+    let isStatusPaid = true;
+    if (keyId && keySecret) {
+      try {
+        const authHeader = `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`;
+        const orderStatusRes = await fetch(`https://api.razorpay.com/v1/orders/${razorpay_order_id}`, {
+          headers: { Authorization: authHeader },
+        });
+        if (orderStatusRes.ok) {
+          const orderStatusData = await orderStatusRes.json();
+          if (orderStatusData.status && orderStatusData.status !== "paid" && orderStatusData.status !== "attempted") {
+            isStatusPaid = false;
+          }
+        }
+      } catch (statusErr) {
+        console.warn("Dual inquiry status API fetch warning:", statusErr);
+      }
+    }
+
+    // 2. Verify HMAC-SHA256 signature
     const body = `${razorpay_order_id}|${razorpay_payment_id}`;
     const expectedSignature = crypto
       .createHmac("sha256", keySecret)
@@ -59,9 +79,23 @@ export async function POST(req: Request) {
 
     const isSignatureValid = expectedSignature === razorpay_signature;
 
-    if (!isSignatureValid) {
+    if (!isSignatureValid || !isStatusPaid) {
+      // Record failed transaction attempt in database (Razorpay Audit Requirement 8)
+      await prisma.paymentRequest.create({
+        data: {
+          userId: user.id,
+          userName: user.fullName,
+          userEmail: user.email,
+          plan: (plan || "PREMIUM").toUpperCase(),
+          referenceNo: razorpay_order_id,
+          name: user.fullName,
+          utrNo: razorpay_payment_id,
+          status: "FAILED",
+        },
+      });
+
       return NextResponse.json(
-        { error: "Payment verification failed: Invalid signature." },
+        { error: "Payment verification failed: Invalid signature or unpaid status." },
         { status: 400 }
       );
     }

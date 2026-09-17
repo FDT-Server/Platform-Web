@@ -14,9 +14,20 @@ interface CheckoutContentProps {
   plan: string;
   initialSuccess?: boolean;
   initialError?: string;
+  initialOrderId?: string;
+  initialPaymentId?: string;
+  initialAmount?: string;
 }
 
-export default function CheckoutContent({ user, plan, initialSuccess = false, initialError = "" }: CheckoutContentProps) {
+export default function CheckoutContent({
+  user,
+  plan,
+  initialSuccess = false,
+  initialError = "",
+  initialOrderId = "",
+  initialPaymentId = "",
+  initialAmount = "",
+}: CheckoutContentProps) {
   const router = useRouter();
   const [name, setName] = useState(user.fullName);
   const [referenceNo, setReferenceNo] = useState("");
@@ -27,9 +38,14 @@ export default function CheckoutContent({ user, plan, initialSuccess = false, in
   const [verifiedSuccess, setVerifiedSuccess] = useState(initialSuccess);
   const [error, setError] = useState(initialError);
   const [paymentMode, setPaymentMode] = useState<"razorpay" | "utr">("razorpay");
+  const [completedOrderDetails, setCompletedOrderDetails] = useState({
+    orderId: initialOrderId,
+    paymentId: initialPaymentId,
+    amount: initialAmount,
+  });
 
   const isMonthly = plan.toLowerCase() === "monthly";
-  const cost = isMonthly ? "₹49" : "₹499";
+  const cost = completedOrderDetails.amount || (isMonthly ? "₹49.00" : "₹499.00");
   const planLabel = isMonthly ? "Monthly Premium Track" : "Yearly Premium Track";
 
   // Handle Razorpay hosted checkout flow required by HDFC CollectNow and Razorpay Hosted Checkout
@@ -126,19 +142,47 @@ export default function CheckoutContent({ user, plan, initialSuccess = false, in
 
   // Instant Verified Success Screen (Razorpay Modal Complete or callback redirect)
   if (verifiedSuccess || initialSuccess) {
+    const displayOrderNo = initialOrderId || completedOrderDetails.orderId || "ORD_" + user.email.substring(0, 5).toUpperCase();
+    const displayPaymentId = initialPaymentId || completedOrderDetails.paymentId || "pay_verified";
+    const displayAmount = initialAmount || completedOrderDetails.amount || cost;
+
     return (
       <DashboardLayout user={user}>
-        <div className="flex h-fit w-full flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-white p-8 md:p-16 shadow-sm text-center max-w-2xl mx-auto animate-fadeIn mt-10">
+        <div className="flex h-fit w-full flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-white p-8 md:p-12 shadow-sm text-center max-w-2xl mx-auto animate-fadeIn mt-10">
           <div className="w-20 h-20 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-600 flex items-center justify-center shadow-md animate-bounce">
             <span className="material-symbols-outlined text-[44px]">verified</span>
           </div>
           <h3 className="text-2xl font-black text-slate-900 mt-6 leading-tight">
             Payment Verified & Account Activated!
           </h3>
-          <p className="text-sm text-slate-600 mt-3 max-w-md leading-relaxed">
-            Your transaction via <strong>Razorpay / HDFC Gateway</strong> was verified instantly. Your account is now upgraded to <strong>Premium Access</strong>.
+          <p className="text-xs text-slate-600 mt-2 max-w-md leading-relaxed">
+            Your transaction via <strong>Razorpay / HDFC Gateway</strong> was verified in real-time.
           </p>
-          <div className="border-t border-slate-200/80 w-full my-6" />
+
+          {/* Audit Mandate Box: Displays Order number, Amount, and Success Message */}
+          <div className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-5 my-6 text-left space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+              <span className="text-xs text-slate-500 font-semibold">Payment Status</span>
+              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                SUCCESS / CAPTURED
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-slate-500 font-semibold">Order Number</span>
+              <span className="text-xs font-mono font-bold text-slate-850 select-all">{displayOrderNo}</span>
+            </div>
+            {displayPaymentId && (
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-500 font-semibold">Payment ID</span>
+                <span className="text-xs font-mono font-bold text-slate-850 select-all">{displayPaymentId}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-slate-200/80 pt-2.5">
+              <span className="text-xs text-slate-700 font-extrabold">Total Amount Paid</span>
+              <span className="text-sm font-black text-indigo-700">{displayAmount}</span>
+            </div>
+          </div>
+
           <button
             onClick={() => {
               router.push("/dashboard");

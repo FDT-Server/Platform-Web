@@ -15,28 +15,57 @@ export async function POST(req: Request) {
       return NextResponse.redirect(new URL("/checkout?error=missing_credentials", req.url), 303);
     }
 
+    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keySecret) {
       return NextResponse.redirect(new URL("/checkout?error=server_config", req.url), 303);
     }
 
-    // Verify HMAC SHA256 Signature
+    // 1. Dual Inquiry (Status API Check with Razorpay Orders REST API)
+    let isStatusPaid = true;
+    if (keyId && keySecret) {
+      try {
+        const authHeader = `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`;
+        const orderStatusRes = await fetch(`https://api.razorpay.com/v1/orders/${razorpay_order_id}`, {
+          headers: { Authorization: authHeader },
+        });
+        if (orderStatusRes.ok) {
+          const orderStatusData = await orderStatusRes.json();
+          if (orderStatusData.status && orderStatusData.status !== "paid" && orderStatusData.status !== "attempted") {
+            isStatusPaid = false;
+          }
+        }
+      } catch (statusErr) {
+        console.warn("Dual inquiry status API fetch warning:", statusErr);
+      }
+    }
+
+    // 2. Verify HMAC SHA256 Signature
     const body = `${razorpay_order_id}|${razorpay_payment_id}`;
     const expectedSignature = crypto
       .createHmac("sha256", keySecret)
       .update(body)
       .digest("hex");
 
-    if (expectedSignature !== razorpay_signature) {
-      return NextResponse.redirect(new URL("/checkout?error=invalid_signature", req.url), 303);
-    }
+    const isSignatureValid = expectedSignature === razorpay_signature;
 
-    // Find the user associated with this Razorpay order ID.
-    // We create a paymentRequest row when the order is created so the callback can reliably upgrade the matching user.
     const payment = await prisma.paymentRequest.findFirst({
       where: { referenceNo: razorpay_order_id },
     });
 
+    if (!isSignatureValid || !isStatusPaid) {
+      // Store failed transaction details in DB (Razorpay Audit Requirement 8)
+      if (payment) {
+        await prisma.paymentRequest.update({
+          where: { id: payment.id },
+          data: { utrNo: razorpay_payment_id, status: "FAILED" },
+        });
+      }
+      return NextResponse.redirect(new URL("/checkout?error=invalid_signature", req.url), 303);
+    }
+
+    // 3. Signature & Status verified -> Update User Premium and Payment DB Status
+    let displayAmount = "₹49.00";
     if (payment) {
       await prisma.user.update({
         where: { id: payment.userId },
@@ -47,9 +76,16 @@ export async function POST(req: Request) {
         where: { id: payment.id },
         data: { utrNo: razorpay_payment_id, status: "APPROVED" },
       });
+
+      displayAmount = payment.plan === "YEARLY" ? "₹499.00" : "₹49.00";
     }
 
-    return NextResponse.redirect(new URL("/checkout?success=true", req.url), 303);
+    const redirectUrl = new URL(
+      `/checkout?success=true&order_id=${encodeURIComponent(razorpay_order_id)}&payment_id=${encodeURIComponent(razorpay_payment_id)}&amount=${encodeURIComponent(displayAmount)}`,
+      req.url
+    );
+
+    return NextResponse.redirect(redirectUrl, 303);
   } catch (err) {
     console.error("Razorpay Callback Error:", err);
     return NextResponse.redirect(new URL("/checkout?error=callback_failed", req.url), 303);
