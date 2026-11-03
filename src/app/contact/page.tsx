@@ -51,14 +51,14 @@ export default function ContactPage() {
         </div>
 
         {/* Merchant Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">mail</span>
             </div>
             <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Official Email</h3>
-            <p className="text-sm font-extrabold text-slate-800 break-all">
+            <p className="text-xs font-extrabold text-slate-800 break-all">
               <a href="mailto:studentforgetechnologies@gmail.com" className="hover:text-indigo-600 underline">
                 studentforgetechnologies@gmail.com
               </a>
@@ -67,21 +67,38 @@ export default function ContactPage() {
           </div>
 
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-              <span className="material-symbols-outlined text-[20px]">schedule</span>
+            <div className="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[20px]">call</span>
             </div>
-            <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Working Hours</h3>
-            <p className="text-sm font-extrabold text-slate-800">Mon – Sat: 9:00 AM – 6:00 PM</p>
-            <p className="text-[11px] text-slate-500">Indian Standard Time (IST)</p>
+            <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Phone / Helpline</h3>
+            <p className="text-sm font-extrabold text-slate-800">
+              <a href="tel:+916302933597" className="hover:text-indigo-600">
+                +91 6302933597
+              </a>
+            </p>
+            <p className="text-[11px] text-slate-500">Mon – Sat: 9:00 AM – 6:00 PM IST</p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[20px]">location_on</span>
+            </div>
+            <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Registered Office</h3>
+            <p className="text-xs font-bold text-slate-800 leading-snug">
+              STUDENT FORGE, HF2R+CCV, Devender Colony, Kompally, Hyderabad, Telangana 500100
+            </p>
+            <p className="text-[11px] text-slate-500">India</p>
           </div>
 
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">corporate_fare</span>
             </div>
-            <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Business Entity</h3>
-            <p className="text-sm font-extrabold text-slate-800">STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED</p>
-            <p className="text-[11px] text-slate-500">Registered Corporate Entity in India</p>
+            <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Operating Entity</h3>
+            <p className="text-xs font-extrabold text-slate-800 leading-snug">
+              STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED
+            </p>
+            <p className="text-[11px] text-slate-500">Registered Corporate Entity</p>
           </div>
 
         </div>

@@ -51,17 +51,37 @@ export default function CoursesListContent({ user, courses }: CoursesListContent
     <DashboardLayout user={user}>
       <div className="w-full flex flex-col gap-8">
 
-        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-7 md:px-10 shadow-sm">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-            <IconSchool className="w-3.5 h-3.5" />
-            Trainee Academy
-          </span>
-          <h1 className="mt-3 text-2xl md:text-3xl font-extrabold text-slate-850 leading-tight">
-            Curated Courses
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500 max-w-xl">
-            Deep-dive engineering & design courses handpicked to help you go from beginner to industry-ready.
-          </p>
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-7 md:px-10 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+              <IconSchool className="w-3.5 h-3.5" />
+              Trainee Academy
+            </span>
+            <h1 className="mt-3 text-2xl md:text-3xl font-extrabold text-slate-850 leading-tight">
+              Curated Courses & Learning Tracks
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-500 max-w-xl">
+              Complete engineering, system design, and coding courses. All premium course modules are unlocked via the Studentforge Membership.
+            </p>
+          </div>
+
+          <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 shrink-0 max-w-sm space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-amber-600 text-[18px]">verified</span>
+              <span className="text-xs font-bold text-amber-900">Pricing & Course Access</span>
+            </div>
+            <p className="text-[11px] text-slate-600 leading-snug">
+              Unlimited access to all courses is included in:
+            </p>
+            <div className="flex items-center gap-2 pt-1 text-xs font-extrabold">
+              <span className="bg-white border border-amber-300 text-slate-800 px-2.5 py-1 rounded-lg">
+                Monthly: ₹49/mo
+              </span>
+              <span className="bg-amber-600 text-white px-2.5 py-1 rounded-lg">
+                Yearly: ₹499/yr
+              </span>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -120,14 +140,16 @@ export default function CoursesListContent({ user, courses }: CoursesListContent
 
                   <div>
                     {course.price === 0 ? (
-                      <span className="inline-block text-sm font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
-                        Free
+                      <span className="inline-block text-xs font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
+                        Free Track
                       </span>
                     ) : (
-                      <span className="flex items-center font-extrabold text-base text-slate-900">
-                        <IconCurrencyRupee className="w-4 h-4" />
-                        {(course.price * 83).toFixed(0)}
-                      </span>
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-slate-500 font-medium">Included in Plan</span>
+                        <span className="text-xs font-black text-slate-900">
+                          ₹49 / month
+                        </span>
+                      </div>
                     )}
                   </div>
 

@@ -473,10 +473,10 @@ export default function LandingPage() {
               </span>
               <h4 className="text-xl font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors duration-200">Monthly Membership</h4>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900">₹199</span>
+                <span className="text-4xl font-black text-slate-900">₹49</span>
                 <span className="text-xs text-slate-500 font-bold">/ month</span>
               </div>
-              <p className="text-xs text-slate-600 font-medium">Ideal for short-term project preparation and module access.</p>
+              <p className="text-xs text-slate-600 font-medium">Full access to all engineering courses, modules, and study tracks.</p>
 
               <div className="border-t border-slate-100 pt-4 space-y-2.5 text-xs text-slate-700 font-medium">
                 <div className="flex items-center gap-2">
@@ -514,10 +514,10 @@ export default function LandingPage() {
               </span>
               <h4 className="text-xl font-extrabold text-white group-hover:text-indigo-300 transition-colors duration-200">Yearly Membership</h4>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-indigo-400">₹999</span>
+                <span className="text-4xl font-black text-indigo-400">₹499</span>
                 <span className="text-xs text-slate-400 font-bold">/ year</span>
               </div>
-              <p className="text-xs text-slate-300 font-medium">Save 15% on full annual access, project reviews, and certificates.</p>
+              <p className="text-xs text-slate-300 font-medium">Full annual access to all courses, projects, reviews, and certificates.</p>
 
               <div className="border-t border-slate-800 pt-4 space-y-2.5 text-xs text-slate-200 font-medium">
                 <div className="flex items-center gap-2">

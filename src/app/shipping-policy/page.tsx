@@ -87,7 +87,7 @@ export default function ShippingPolicyPage() {
             </p>
             <ol className="list-decimal pl-5 space-y-1 text-xs text-slate-600">
               <li>Try refreshing your browser page or logging out and logging back in.</li>
-              <li>Check your email inbox and spam folder for the Instamojo payment receipt.</li>
+              <li>Check your email inbox and spam folder for the Razorpay payment receipt.</li>
               <li>
                 If access is still pending, send your transaction ID to{" "}
                 <a href="mailto:studentforgetechnologies@gmail.com" className="text-indigo-600 font-bold underline">

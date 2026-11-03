@@ -207,17 +207,24 @@ export default function Footer({ variant = "dashboard", className = "" }: Footer
             {/* Col 4: Keep In Touch */}
             <div className="space-y-3">
               <h4 className="font-extrabold uppercase tracking-wider text-[11px] text-slate-900">
-                Keep In Touch
+                Contact & Office
               </h4>
-              <div className="space-y-2 text-slate-600 font-medium text-[11px]">
+              <div className="space-y-1.5 text-slate-600 font-medium text-[11px]">
                 <p>
                   <a href="mailto:studentforgetechnologies@gmail.com" className="hover:text-indigo-600 underline break-all font-semibold">
                     studentforgetechnologies@gmail.com
                   </a>
                 </p>
-                <p>Mon – Sat: 9:00 AM – 6:00 PM IST</p>
+                <p>
+                  <a href="tel:+916302933597" className="hover:text-indigo-600 font-semibold">
+                    +91 6302933597
+                  </a>
+                </p>
                 <p className="font-bold text-slate-800">
                   STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED
+                </p>
+                <p className="text-[10px] text-slate-500 leading-snug">
+                  HF2R+CCV, Devender Colony, Kompally, Hyderabad, Telangana 500100
                 </p>
               </div>
             </div>
