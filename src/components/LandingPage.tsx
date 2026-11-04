@@ -473,7 +473,7 @@ export default function LandingPage() {
               </span>
               <h4 className="text-xl font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors duration-200">Monthly Membership</h4>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900">₹49</span>
+                <span className="text-4xl font-black text-slate-900">₹99</span>
                 <span className="text-xs text-slate-500 font-bold">/ month</span>
               </div>
               <p className="text-xs text-slate-600 font-medium">Full access to all engineering courses, modules, and study tracks.</p>
@@ -498,7 +498,7 @@ export default function LandingPage() {
               href="/checkout?plan=monthly"
               className="w-full bg-slate-900 group-hover:bg-indigo-600 text-white font-bold py-3 rounded-xl text-xs transition-all duration-300 text-center shadow-xs group-hover:shadow-md block"
             >
-              Subscribe Monthly (₹49)
+              Subscribe Monthly (₹99)
             </Link>
           </div>
 
@@ -514,8 +514,9 @@ export default function LandingPage() {
               </span>
               <h4 className="text-xl font-extrabold text-white group-hover:text-indigo-300 transition-colors duration-200">Yearly Membership</h4>
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-black text-indigo-400">₹499</span>
+                <span className="text-4xl font-black text-indigo-400">₹999</span>
                 <span className="text-xs text-slate-400 font-bold">/ year</span>
+                <span className="text-[11px] text-emerald-400 font-bold ml-2">(₹83/mo effective)</span>
               </div>
               <p className="text-xs text-slate-300 font-medium">Full annual access to all courses, projects, reviews, and certificates.</p>
 
@@ -543,7 +544,7 @@ export default function LandingPage() {
               href="/checkout?plan=yearly"
               className="w-full bg-indigo-600 group-hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-xs transition-all duration-300 text-center shadow-xs group-hover:shadow-lg group-hover:shadow-indigo-500/30 block"
             >
-              Subscribe Yearly Pass (₹499)
+              Subscribe Yearly Pass (₹999)
             </Link>
           </div>
 

@@ -45,7 +45,7 @@ export default function CheckoutContent({
   });
 
   const isMonthly = plan.toLowerCase() === "monthly";
-  const cost = completedOrderDetails.amount || (isMonthly ? "₹49.00" : "₹499.00");
+  const cost = completedOrderDetails.amount || (isMonthly ? "₹99.00" : "₹999.00");
   const planLabel = isMonthly ? "Monthly Premium Track" : "Yearly Premium Track";
 
   // Handle Razorpay hosted checkout flow required by HDFC CollectNow and Razorpay Hosted Checkout

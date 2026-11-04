@@ -101,7 +101,7 @@ export default async function PlansPage() {
               <p className="text-xs text-slate-500 mt-1">Accelerate your training track monthly.</p>
 
               <div className="mt-5 flex items-baseline text-slate-800">
-                <span className="text-3xl font-black">₹49</span>
+                <span className="text-3xl font-black">₹99</span>
                 <span className="ml-1 text-xs font-semibold text-slate-500">/ month</span>
               </div>
 
@@ -122,7 +122,7 @@ export default async function PlansPage() {
             </div>
 
             <Link href="/checkout?plan=monthly" className="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-2.5 text-center text-xs font-bold transition shadow-2xs hover:shadow-xs block select-none">
-              Choose Monthly (₹49)
+              Choose Monthly (₹99)
             </Link>
           </div>
 
@@ -138,7 +138,7 @@ export default async function PlansPage() {
               <p className="text-xs text-slate-500 mt-1">Get dedicated annual benefits & save.</p>
 
               <div className="mt-5 flex items-baseline text-slate-800">
-                <span className="text-3xl font-black">₹499</span>
+                <span className="text-3xl font-black">₹999</span>
                 <span className="ml-1 text-xs font-semibold text-slate-500">/ year</span>
               </div>
 
@@ -159,7 +159,7 @@ export default async function PlansPage() {
             </div>
 
             <Link href="/checkout?plan=yearly" className="mt-8 w-full bg-slate-900 hover:bg-black text-white border border-slate-950 rounded-xl py-2.5 text-center text-xs font-bold transition shadow-xs block select-none">
-              Choose Yearly (₹499)
+              Choose Yearly (₹999)
             </Link>
           </div>
 

@@ -162,13 +162,13 @@ function generatePaymentFlowPDF() {
     },
     {
       name: "Monthly Premium Membership",
-      price: "₹49.00 / month",
+      price: "₹99.00 / month",
       validity: "30 Days (Renewable)",
       deliverables: "Full access to all curated engineering courses, unlimited Study Pods, 1-on-1 mentorship, and project incubator.",
     },
     {
       name: "Yearly Premium Pass",
-      price: "₹499.00 / year",
+      price: "₹999.00 / year",
       validity: "365 Days (Annual)",
       deliverables: "Complete annual access to all courses, verified industry certificates, project reviews, and priority mentor support.",
     },
@@ -253,13 +253,13 @@ function generatePaymentFlowPDF() {
       num: "STEP 1",
       title: "Plan Selection & Checkout Initiation",
       url: "https://platform.studentforge.in/#pricing  ->  /checkout?plan=monthly",
-      desc: "The student selects either the Monthly (₹49) or Yearly (₹499) plan. The user is redirected to the secure Checkout page where the order summary, plan name, and payable amount are displayed.",
+      desc: "The student selects either the Monthly (₹99) or Yearly (₹999) plan. The user is redirected to the secure Checkout page where the order summary, plan name, and payable amount are displayed.",
     },
     {
       num: "STEP 2",
       title: "Server-Side Order Creation (Request API)",
       url: "POST https://platform.studentforge.in/api/payments/create-order",
-      desc: "Client sends authenticated request to Next.js API route. Server verifies the user session with database, initializes Razorpay SDK with secure server-side credentials, and creates an order on Razorpay API (amount in paise: 4900 or 49900). A PENDING record is saved in the database.",
+      desc: "Client sends authenticated request to Next.js API route. Server verifies the user session with database, initializes Razorpay SDK with secure server-side credentials, and creates an order on Razorpay API (amount in paise: 9900 or 99900). A PENDING record is saved in the database.",
     },
     {
       num: "STEP 3",

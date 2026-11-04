@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     }
 
     // 3. Signature & Status verified -> Update User Premium and Payment DB Status
-    let displayAmount = "₹49.00";
+    let displayAmount = "₹99.00";
     if (payment) {
       await prisma.user.update({
         where: { id: payment.userId },
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
         data: { utrNo: razorpay_payment_id, status: "APPROVED" },
       });
 
-      displayAmount = payment.plan === "YEARLY" ? "₹499.00" : "₹49.00";
+      displayAmount = payment.plan === "YEARLY" ? "₹999.00" : "₹99.00";
     }
 
     const redirectUrl = new URL(

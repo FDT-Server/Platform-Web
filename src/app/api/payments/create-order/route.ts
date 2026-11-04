@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
     const { plan } = await req.json();
     const isMonthly = plan?.toLowerCase() === "monthly";
-    const amountInPaise = isMonthly ? 4900 : 49900;
+    const amountInPaise = isMonthly ? 9900 : 99900;
     const planName = isMonthly ? "MONTHLY" : "YEARLY";
 
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;

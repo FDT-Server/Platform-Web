@@ -75,10 +75,10 @@ export default function CoursesListContent({ user, courses }: CoursesListContent
             </p>
             <div className="flex items-center gap-2 pt-1 text-xs font-extrabold">
               <span className="bg-white border border-amber-300 text-slate-800 px-2.5 py-1 rounded-lg">
-                Monthly: ₹49/mo
+                Monthly: ₹99/mo
               </span>
               <span className="bg-amber-600 text-white px-2.5 py-1 rounded-lg">
-                Yearly: ₹499/yr
+                Yearly: ₹999/yr
               </span>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function CoursesListContent({ user, courses }: CoursesListContent
                       <div className="flex flex-col">
                         <span className="text-[10px] text-slate-500 font-medium">Included in Plan</span>
                         <span className="text-xs font-black text-slate-900">
-                          ₹49 / month
+                          ₹99 / month
                         </span>
                       </div>
                     )}
