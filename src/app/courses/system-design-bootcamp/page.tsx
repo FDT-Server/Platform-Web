@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import prisma from "@/lib/db";
 import DashboardLayout from "@/components/DashboardLayout";
 import Footer from "@/components/Footer";
+import BootcampRoadmapIllustration from "@/components/BootcampRoadmapIllustration";
 import {
   IconSchool,
   IconClock,
@@ -235,6 +236,9 @@ export default async function SystemDesignBootcampPage() {
           })}
         </div>
       </div>
+
+      {/* Flowing Line Roadmap Illustration Component */}
+      <BootcampRoadmapIllustration />
 
       {/* 4-Week Detailed Syllabus & Roadmap */}
       <div className="space-y-6">

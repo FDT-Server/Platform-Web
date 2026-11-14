@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import BootcampRoadmapIllustration from "@/components/BootcampRoadmapIllustration";
 
 function TypewriterText({ text, speed = 40 }: { text: string; speed?: number }) {
   const [displayedText, setDisplayedText] = useState("");
@@ -598,6 +599,11 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Interactive Flowing Roadmap Illustration */}
+        <div className="mt-10">
+          <BootcampRoadmapIllustration />
         </div>
       </section>
 
