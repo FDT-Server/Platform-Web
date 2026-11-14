@@ -29,9 +29,21 @@ export async function POST(req: Request) {
     }
 
     const { plan } = await req.json();
-    const isMonthly = plan?.toLowerCase() === "monthly";
-    const amountInPaise = isMonthly ? 9900 : 99900;
-    const planName = isMonthly ? "MONTHLY" : "YEARLY";
+    const normalizedPlan = plan?.toLowerCase();
+
+    let amountInPaise = 9900;
+    let planName = "MONTHLY";
+
+    if (normalizedPlan === "yearly") {
+      amountInPaise = 99900;
+      planName = "YEARLY";
+    } else if (normalizedPlan === "bootcamp" || normalizedPlan === "system-design-bootcamp") {
+      amountInPaise = 299900;
+      planName = "BOOTCAMP";
+    } else {
+      amountInPaise = 9900;
+      planName = "MONTHLY";
+    }
 
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;

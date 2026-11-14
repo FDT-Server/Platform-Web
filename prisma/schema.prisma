@@ -7,37 +7,37 @@ datasource db {
 }
 
 model User {
-  id                  String             @id @default(uuid())
-  email               String             @unique
-  fullName            String
-  password            String
-  selectedRole        String
-  otherRoleText       String?
-  goals               String[]
-  createdAt           DateTime           @default(now())
-  updatedAt           DateTime           @updatedAt
-  branch              String?            @default("")
-  collegeStudying     String?            @default("")
-  dob                 String?            @default("")
-  linkedinLink        String?            @default("")
-  portfolioLink       String?            @default("")
-  profileImage        String?
-  avatarImage         String?
-  year                String?            @default("")
-  about               String?            @default("")
-  otpCode             String?
-  otpExpiry           DateTime?
-  shareWithNetworking Boolean            @default(false)
-  isPremium           Boolean            @default(false)
-  credits             Int                @default(0)
-  streak              Int                @default(0)
-  lastLoginDate       DateTime?
+  id                     String              @id @default(uuid())
+  email                  String              @unique
+  fullName               String
+  password               String
+  selectedRole           String
+  otherRoleText          String?
+  goals                  String[]
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  branch                 String?             @default("")
+  collegeStudying        String?             @default("")
+  dob                    String?             @default("")
+  linkedinLink           String?             @default("")
+  portfolioLink          String?             @default("")
+  profileImage           String?
+  avatarImage            String?
+  year                   String?             @default("")
+  about                  String?             @default("")
+  otpCode                String?
+  otpExpiry              DateTime?
+  shareWithNetworking    Boolean             @default(false)
+  isPremium              Boolean             @default(false)
+  credits                Int                 @default(0)
+  streak                 Int                 @default(0)
+  lastLoginDate          DateTime?
   lastNotificationReadAt DateTime?
-  currentSessionId    String?
-  loginHistory        Json?              @default("[]")
-  courseEnrollments   CourseEnrollment[]
-  CreditTransaction   CreditTransaction[]
-  Resume              Resume[]
+  currentSessionId       String?
+  loginHistory           Json?               @default("[]")
+  courseEnrollments      CourseEnrollment[]
+  CreditTransaction      CreditTransaction[]
+  Resume                 Resume[]
 }
 
 model Message {
@@ -313,13 +313,13 @@ model CourseProgress {
 }
 
 model EmailQueue {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   to        String
   subject   String
   body      String
-  status    String   @default("PENDING") // PENDING, SENT, FAILED
-  error     String?  @default("")
-  createdAt DateTime @default(now())
+  status    String    @default("PENDING") // PENDING, SENT, FAILED
+  error     String?   @default("")
+  createdAt DateTime  @default(now())
   sentAt    DateTime?
 }
 

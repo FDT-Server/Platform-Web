@@ -84,6 +84,50 @@ export default function CoursesListContent({ user, courses }: CoursesListContent
           </div>
         </div>
 
+        {/* Featured Flagship Bootcamp Card */}
+        <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 md:p-8 border border-indigo-500/30 shadow-xl overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="relative z-10 max-w-2xl space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                Flagship Specialization · 4 Weeks
+              </span>
+              <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                Target: Engineering Students
+              </span>
+            </div>
+            <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
+              System Design & High-Scalability Engineering Bootcamp
+            </h2>
+            <p className="text-xs text-slate-300 leading-relaxed font-medium">
+              4-week intensive curriculum covering distributed systems, Kafka, Redis caching, microservices & 2 production capstones. Includes <strong>1 Full Year of Studentforge Platform Premium Access (worth ₹999) Free</strong>.
+            </p>
+          </div>
+
+          <div className="relative z-10 shrink-0 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3 w-full lg:w-auto">
+            <div className="text-left lg:text-right">
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-black text-white">₹2,999</span>
+                <span className="text-xs text-slate-400 line-through">₹8,999</span>
+              </div>
+              <p className="text-[10px] text-emerald-400 font-bold">One-Time · Lifetime Course Access</p>
+            </div>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Link
+                href="/courses/system-design-bootcamp"
+                className="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition text-center"
+              >
+                View Syllabus
+              </Link>
+              <Link
+                href="/checkout?plan=bootcamp"
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition shadow-md text-center flex-1 sm:flex-none"
+              >
+                Enroll Now (₹2,999)
+              </Link>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {courses.map((course) => (
             <Link

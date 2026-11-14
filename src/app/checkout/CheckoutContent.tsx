@@ -44,9 +44,21 @@ export default function CheckoutContent({
     amount: initialAmount,
   });
 
-  const isMonthly = plan.toLowerCase() === "monthly";
-  const cost = completedOrderDetails.amount || (isMonthly ? "₹99.00" : "₹999.00");
-  const planLabel = isMonthly ? "Monthly Premium Track" : "Yearly Premium Track";
+  const normalizedPlan = plan.toLowerCase();
+  const isBootcamp = normalizedPlan === "bootcamp" || normalizedPlan === "system-design-bootcamp";
+  const isMonthly = normalizedPlan === "monthly";
+
+  let defaultCost = "₹99.00";
+  let planLabel = "Monthly Premium Track";
+  if (isBootcamp) {
+    defaultCost = "₹2,999.00";
+    planLabel = "System Design & Scalability Bootcamp (Includes 1-Year Free Premium)";
+  } else if (!isMonthly) {
+    defaultCost = "₹999.00";
+    planLabel = "Yearly Premium Track";
+  }
+
+  const cost = completedOrderDetails.amount || defaultCost;
 
   // Handle Razorpay hosted checkout flow required by HDFC CollectNow and Razorpay Hosted Checkout
   const handleRazorpayPayment = async () => {
@@ -57,7 +69,9 @@ export default function CheckoutContent({
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: isMonthly ? "monthly" : "yearly" }),
+        body: JSON.stringify({
+          plan: isBootcamp ? "bootcamp" : isMonthly ? "monthly" : "yearly",
+        }),
       });
 
       const orderData = await orderRes.json();
@@ -81,14 +95,14 @@ export default function CheckoutContent({
         currency: orderData.currency,
         order_id: orderData.orderId,
         name: "STUDENT FORGE TECHNOLOGIES PRIVATE LIMITED",
-        description: `${planLabel} Subscription`,
+        description: `${planLabel}`,
         image: "https://ik.imagekit.io/dypkhqxip/sflogo?updatedAt=1774952380858",
         callback_url: `${window.location.origin}/api/payments/callback`,
         cancel_url: `${window.location.origin}/checkout?error=payment_cancelled`,
         "prefill[name]": orderData.user.name || user.fullName,
         "prefill[email]": orderData.user.email || user.email,
         "notes[userId]": orderData.user.userId || "",
-        "notes[plan]": isMonthly ? "MONTHLY" : "YEARLY",
+        "notes[plan]": isBootcamp ? "BOOTCAMP" : isMonthly ? "MONTHLY" : "YEARLY",
       };
 
       Object.entries(fields).forEach(([name, value]) => {
@@ -277,6 +291,15 @@ export default function CheckoutContent({
                   <p className="text-lg font-black text-indigo-600">{cost}</p>
                 </div>
               </div>
+
+              {isBootcamp && (
+                <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2.5">
+                  <span className="material-symbols-outlined text-[20px] text-emerald-600">stars</span>
+                  <div className="text-xs text-emerald-900 font-medium">
+                    <span className="font-bold">Student Advantage Bonus:</span> Includes <strong>1 Full Year of Studentforge Platform Premium Access</strong> (all tracks, StudyPods & certificates) free with this Bootcamp enrollment.
+                  </div>
+                </div>
+              )}
 
               {/* Toggle Payment Mode Tabs */}
               <div className="flex border border-slate-200 rounded-xl p-1 bg-slate-100">

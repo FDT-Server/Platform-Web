@@ -549,6 +549,56 @@ export default function LandingPage() {
           </div>
 
         </div>
+
+        {/* Featured Flagship Course (Razorpay Enterprise EdTech Product) */}
+        <div className="mt-12 max-w-4xl mx-auto rounded-3xl bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white p-8 sm:p-10 border border-indigo-500/40 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="space-y-4 max-w-xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/50 px-3 py-1 rounded-full uppercase tracking-wider">
+                Flagship Course · 4-Week Intensive
+              </span>
+              <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/50 px-3 py-1 rounded-full uppercase tracking-wider">
+                Target: Engineering Students
+              </span>
+            </div>
+            <h4 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              System Design & High-Scalability Bootcamp
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">
+              Crack Tier-1 product off-campus and placement interviews. Master distributed architectures, Kafka streams, database sharding, and 2 production capstone projects.
+            </p>
+            <div className="p-3 bg-indigo-950/60 border border-indigo-800/60 rounded-xl text-xs text-amber-300 font-bold flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-amber-400">stars</span>
+              <span>Student Bonus: Includes 1 Full Year of Studentforge Premium Access (₹999 value) Free!</span>
+            </div>
+          </div>
+
+          <div className="shrink-0 flex flex-col items-start md:items-end gap-3 w-full md:w-auto border-t md:border-t-0 md:border-l border-slate-800 pt-6 md:pt-0 md:pl-8">
+            <div className="text-left md:text-right">
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">One-Time Enrollment</span>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-4xl font-black text-white">₹2,999</span>
+                <span className="text-xs text-slate-500 line-through">₹8,999</span>
+              </div>
+              <p className="text-[11px] text-emerald-400 font-bold mt-1">Lifetime Access & Certificate</p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full">
+              <Link
+                href="/courses/system-design-bootcamp"
+                className="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-4 py-3 rounded-xl transition text-center"
+              >
+                View Syllabus
+              </Link>
+              <Link
+                href="/checkout?plan=bootcamp"
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-6 py-3 rounded-xl transition shadow-lg shadow-indigo-600/30 text-center"
+              >
+                Enroll Now (₹2,999)
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* FAQ Section */}

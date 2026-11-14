@@ -165,6 +165,36 @@ export default async function PlansPage() {
 
         </div>
 
+        {/* Featured Flagship Bootcamp Banner */}
+        <div className="mt-8 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 md:p-8 border border-indigo-500/40 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/40 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                Flagship Course · 4 Weeks
+              </span>
+              <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                College to SDE Product Roles
+              </span>
+            </div>
+            <h4 className="text-xl font-extrabold text-white">System Design & High-Scalability Bootcamp</h4>
+            <p className="text-xs text-slate-300 leading-relaxed font-medium">
+              4-week intensive curriculum covering distributed systems, Kafka, Redis caching, microservices & 2 production capstones. Includes <strong>1 Full Year of Studentforge Platform Premium Access (worth ₹999) Free</strong>.
+            </p>
+          </div>
+          <div className="shrink-0 flex items-center gap-4">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">One-time Fee</span>
+              <span className="text-2xl font-black text-white">₹2,999</span>
+            </div>
+            <Link
+              href="/checkout?plan=bootcamp"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-5 py-3 rounded-xl transition shadow-md"
+            >
+              Enroll Now (₹2,999)
+            </Link>
+          </div>
+        </div>
+
         <div className="mt-12 border-t border-slate-200 pt-10">
           <h4 className="text-base font-extrabold text-slate-800 mb-6">Compare Plans Features</h4>
           <div className="w-full overflow-x-auto border border-slate-200 rounded-xl">

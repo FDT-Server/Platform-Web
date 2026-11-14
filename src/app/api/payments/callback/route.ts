@@ -77,7 +77,13 @@ export async function POST(req: Request) {
         data: { utrNo: razorpay_payment_id, status: "APPROVED" },
       });
 
-      displayAmount = payment.plan === "YEARLY" ? "₹999.00" : "₹99.00";
+      if (payment.plan === "BOOTCAMP") {
+        displayAmount = "₹2,999.00";
+      } else if (payment.plan === "YEARLY") {
+        displayAmount = "₹999.00";
+      } else {
+        displayAmount = "₹99.00";
+      }
     }
 
     const redirectUrl = new URL(

@@ -152,7 +152,7 @@ function generatePaymentFlowPDF() {
 
   doc.moveDown(0.6);
 
-  // Table of Plans
+  // Table of Plans & Courses
   const plans = [
     {
       name: "Starter / Free Tier",
@@ -171,6 +171,12 @@ function generatePaymentFlowPDF() {
       price: "₹999.00 / year",
       validity: "365 Days (Annual)",
       deliverables: "Complete annual access to all courses, verified industry certificates, project reviews, and priority mentor support.",
+    },
+    {
+      name: "Flagship: System Design Bootcamp",
+      price: "₹2,999.00 (One-Time)",
+      validity: "Lifetime Course Access",
+      deliverables: "4-Week Intensive System Design Bootcamp for Engineering Students. Includes 2 Production Capstones, SDE Interview Playbook + 1 Full Year of Free Platform Premium Access (worth ₹999).",
     },
   ];
 
@@ -251,15 +257,15 @@ function generatePaymentFlowPDF() {
   const steps = [
     {
       num: "STEP 1",
-      title: "Plan Selection & Checkout Initiation",
-      url: "https://platform.studentforge.in/#pricing  ->  /checkout?plan=monthly",
-      desc: "The student selects either the Monthly (₹99) or Yearly (₹999) plan. The user is redirected to the secure Checkout page where the order summary, plan name, and payable amount are displayed.",
+      title: "Plan / Course Selection & Checkout Initiation",
+      url: "https://platform.studentforge.in/#pricing  or  /courses/system-design-bootcamp  ->  /checkout",
+      desc: "The student selects either a Membership tier (Monthly ₹99 / Yearly ₹999) or the Flagship System Design Bootcamp (₹2,999). The student is redirected to the secure Checkout page where the order summary and payable amount are displayed.",
     },
     {
       num: "STEP 2",
       title: "Server-Side Order Creation (Request API)",
       url: "POST https://platform.studentforge.in/api/payments/create-order",
-      desc: "Client sends authenticated request to Next.js API route. Server verifies the user session with database, initializes Razorpay SDK with secure server-side credentials, and creates an order on Razorpay API (amount in paise: 9900 or 99900). A PENDING record is saved in the database.",
+      desc: "Client sends authenticated request to Next.js API route. Server verifies the user session with database, initializes Razorpay SDK with secure server-side credentials, and creates an order on Razorpay API (amount in paise: 9900, 99900, or 299900). A PENDING record is saved in the database.",
     },
     {
       num: "STEP 3",
@@ -345,6 +351,7 @@ function generatePaymentFlowPDF() {
   doc.moveDown(0.4);
 
   const policies = [
+    ["Flagship Course Page", "https://platform.studentforge.in/courses/system-design-bootcamp", "Full 4-week student syllabus, mentors & ₹2,999 pricing."],
     ["Terms & Conditions", "https://platform.studentforge.in/terms", "Governing service usage, user accounts, and billing rights."],
     ["Privacy Policy", "https://platform.studentforge.in/privacy", "Data protection, GDPR & Indian IT Act compliant guidelines."],
     ["Refund & Cancellation", "https://platform.studentforge.in/refund-policy", "Clear 7-day refund policy, settlement in 5-7 business days."],
