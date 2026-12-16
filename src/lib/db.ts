@@ -9,7 +9,7 @@ declare global {
 const SUPABASE_DATABASE_URL = "postgresql://postgres.zqqahsvhbmxqgokbfkxz:%2F%40gcFUq6Gb44KUC@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true";
 
 function getActiveDbUrl(): string {
-  return SUPABASE_DATABASE_URL;
+  return process.env.DATABASE_URL || SUPABASE_DATABASE_URL;
 }
 
 function createPrismaClient(): PrismaClient {

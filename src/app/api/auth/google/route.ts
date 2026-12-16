@@ -15,33 +15,15 @@ export async function POST(req: Request) {
 
     if (credential) {
       // Verify Google ID token
-      try {
-        const ticket = await client.verifyIdToken({
-          idToken: credential,
-          audience: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-        });
-        const payload = ticket.getPayload();
-        if (payload) {
-          email = payload.email;
-          name = payload.name;
-          picture = payload.picture;
-        }
-      } catch {
-        // Fallback: decode token payload directly if audience check differs
-        const base64Url = credential.split(".")[1];
-        if (base64Url) {
-          const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-          const jsonPayload = decodeURIComponent(
-            atob(base64)
-              .split("")
-              .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-              .join("")
-          );
-          const parsed = JSON.parse(jsonPayload);
-          email = parsed.email;
-          name = parsed.name;
-          picture = parsed.picture;
-        }
+      const ticket = await client.verifyIdToken({
+        idToken: credential,
+        audience: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      });
+      const payload = ticket.getPayload();
+      if (payload && payload.email_verified !== false) {
+        email = payload.email;
+        name = payload.name;
+        picture = payload.picture;
       }
     } else if (accessToken) {
       // Fetch user info using access token
@@ -50,9 +32,14 @@ export async function POST(req: Request) {
       });
       if (userRes.ok) {
         const userData = await userRes.json();
-        email = userData.email;
-        name = userData.name;
-        picture = userData.picture;
+        if (userData.email_verified !== false) {
+          email = userData.email;
+          name = userData.name;
+          picture = userData.picture;
+        }
+      } else {
+        const errText = await userRes.text().catch(() => "");
+        console.error("Google userinfo error:", userRes.status, errText);
       }
     }
 

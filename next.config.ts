@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
               "img-src 'self' data: blob: https://ik.imagekit.io https://images.unsplash.com https://lh3.googleusercontent.com https://lottie.host https://ui-avatars.com https://api.dicebear.com https://i.pravatar.cc https://unavatar.io https://avatar.iran.liara.run",
               "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
-              "connect-src 'self' https://ik.imagekit.io https://lottie.host https://unpkg.com https://cdn.jsdelivr.net https://ui-avatars.com https://api.dicebear.com https://checkout.razorpay.com https://api.razorpay.com https://accounts.google.com",
+              "connect-src 'self' https://ik.imagekit.io https://lottie.host https://unpkg.com https://cdn.jsdelivr.net https://ui-avatars.com https://api.dicebear.com https://checkout.razorpay.com https://api.razorpay.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com",
               "frame-src 'self' https://lottie.host https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
@@ -62,10 +62,6 @@ const nextConfig: NextConfig = {
           {
             key: "Cross-Origin-Resource-Policy",
             value: "same-site",
-          },
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=10, stale-while-revalidate=60",
           },
         ],
       },

@@ -17,7 +17,9 @@ function loadGoogleScript(): Promise<void> {
     }
 
     // Check if script tag already exists
-    const existing = document.getElementById("google-gsi-script");
+    const existing =
+      document.getElementById("google-gsi-script") ||
+      document.querySelector('script[src*="accounts.google.com/gsi/client"]');
     if (existing) {
       // Script tag exists, wait for it to load
       let attempts = 0;
@@ -122,7 +124,19 @@ export default function GoogleAuthButton({ text = "Continue with Google" }: Goog
             } finally {
               setLoading(false);
             }
+          } else {
+            toast.error("Google did not return an access token.");
+            setLoading(false);
           }
+        },
+        error_callback: (err: any) => {
+          console.warn("Google OAuth popup error:", err);
+          if (err?.type === "popup_failed_to_open") {
+            toast.error("Popup was blocked by your browser. Please allow popups and try again.");
+          } else {
+            toast.error("Google sign in was cancelled.");
+          }
+          setLoading(false);
         },
       });
 
