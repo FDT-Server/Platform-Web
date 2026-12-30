@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import BootcampRoadmapIllustration from "@/components/BootcampRoadmapIllustration";
+import HackTrackSection from "@/components/HackTrackSection";
 
 function TypewriterText({ text, speed = 40 }: { text: string; speed?: number }) {
   const [displayedText, setDisplayedText] = useState("");
@@ -125,6 +126,12 @@ function AnimatedCounter({ value }: { value: string }) {
 }
 
 const announcementsData = [
+  {
+    badge: "Hack Track",
+    text: "6-week hackathon-based program starts 1 January 2027",
+    linkText: "View Details →",
+    href: "#hack-track",
+  },
   {
     badge: "Platform Launch",
     text: "Student Forge Platform Launch — Explore the official launch event!",
@@ -415,6 +422,9 @@ export default function LandingPage() {
       </div>
 
 
+
+      {/* Hack Track January 2027 Cohort */}
+      <HackTrackSection />
 
       {/* Features Section */}
       <section id="features" className="bg-white py-16 sm:py-24 border-y border-slate-200 px-4 sm:px-6 lg:px-8">
