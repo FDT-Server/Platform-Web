@@ -1,7 +1,5 @@
 import Image from "next/image";
 
-const BROCHURE_URL = "/docs/hack-track-january-2027.pdf";
-
 const details = [
   { icon: "calendar_month", label: "Starts", value: "Friday, 1 January 2027" },
   { icon: "schedule", label: "Live classes", value: "Mon to Fri, 6:00 to 7:30 pm, online" },
@@ -15,13 +13,7 @@ export default function HackTrackSection() {
   return (
     <section id="hack-track" className="scroll-mt-16 py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <a
-          href={BROCHURE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open the Hack Track brochure (PDF)"
-          className="lg:col-span-4 block w-full max-w-xs sm:max-w-sm mx-auto rounded-2xl overflow-hidden border border-slate-200 shadow-xl hover:shadow-2xl transition-shadow"
-        >
+        <div className="lg:col-span-4 block w-full max-w-xs sm:max-w-sm mx-auto rounded-2xl overflow-hidden border border-slate-200 shadow-xl">
           <Image
             src="/images/hack-track-cover.jpg"
             alt="Hack Track January Cohort 2027 brochure cover"
@@ -30,7 +22,7 @@ export default function HackTrackSection() {
             sizes="(min-width: 640px) 384px, 320px"
             className="w-full h-auto"
           />
-        </a>
+        </div>
 
         <div className="lg:col-span-8 space-y-6">
           <div className="space-y-3">
@@ -62,12 +54,12 @@ export default function HackTrackSection() {
 
           <div className="border-t border-slate-200 pt-5">
             <p className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-slate-900">₹1,999</span>
+              <span className="text-3xl font-black text-slate-900">₹7,999</span>
               <span className="text-xs text-slate-500 font-bold">per student</span>
             </p>
             <p className="text-xs text-slate-600 font-medium mt-1">
-              ₹999 at registration and ₹1,000 at the start of the 2nd week. Student Platform Premium is
-              free for the first 20 registrations.
+              Payable in full at registration. Student Platform Premium is free for the first 20
+              registrations.
             </p>
           </div>
 
@@ -77,14 +69,6 @@ export default function HackTrackSection() {
               className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-3.5 rounded-xl transition text-center"
             >
               Email to Register
-            </a>
-            <a
-              href={BROCHURE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white hover:bg-slate-100 text-slate-800 text-sm font-bold px-6 py-3.5 rounded-xl transition text-center border border-slate-200"
-            >
-              View Brochure (PDF)
             </a>
             <a
               href="tel:+916304218064"
